@@ -215,6 +215,14 @@ class MainScene extends Phaser.Scene {
 
     this.ready = true;
     window.dispatchEvent(new Event('game-ready'));   // lets the start menu enable its Start button
+    // Optional shortcut for testing or sharing only the bonus level after deployment:
+    // https://YOUR-USERNAME.github.io/sunny-run/?level=2
+    if (!window.__sunnyBonusOpened && new URLSearchParams(window.location.search).get('level') === '2') {
+      window.__sunnyBonusOpened = true;
+      gameStarted = true;
+      document.body.classList.add('playing');
+      this.time.delayedCall(100, () => this.scene.start('date-raid'));
+    }
   }
 
   // ---------- background ----------
@@ -402,7 +410,21 @@ class MainScene extends Phaser.Scene {
     const hint = this.add.text(VIEW_W / 2, 232, `All ${this.totalHearts} hearts collected  ·  tap or press R to play again`, { ...style, fontSize: '20px', strokeThickness: 5 })
       .setOrigin(0.5).setScrollFactor(0).setDepth(30).setAlpha(0);
     this.tweens.add({ targets: hint, alpha: 1, duration: 500, delay: 600 });
-    this.time.delayedCall(800, () => this.input.once('pointerdown', () => this.scene.restart()));
+    // Bonus level unlocks after the first hug. Clickable on phone AND keyboard accessible.
+    const level2 = this.add.rectangle(VIEW_W / 2 - 124, 285, 225, 59, 0xff4f7b)
+      .setStrokeStyle(3, 0xffffff).setScrollFactor(0).setDepth(31).setInteractive({ useHandCursor: true });
+    this.add.text(VIEW_W / 2 - 124, 285, '♥  BONUS LEVEL ▶', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '18px', fontStyle: 'bold', color: '#ffffff',
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(32);
+    level2.on('pointerdown', () => this.scene.start('date-raid'));
+    const again = this.add.rectangle(VIEW_W / 2 + 126, 285, 204, 59, 0x9e6b7c)
+      .setStrokeStyle(3, 0xffffff).setScrollFactor(0).setDepth(31).setInteractive({ useHandCursor: true });
+    this.add.text(VIEW_W / 2 + 126, 285, '↻ Replay Level 1', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '18px', fontStyle: 'bold', color: '#ffffff',
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(32);
+    again.on('pointerdown', () => this.scene.restart());
+    this.input.keyboard.once('keydown-ENTER', () => this.scene.start('date-raid'));
+    hint.setText('A surprise awaits… Tap BONUS LEVEL  ♥  or press Enter!');
   }
 
   update() {
@@ -468,5 +490,5 @@ window.game = new Phaser.Game({
   backgroundColor: '#7ec8f5',
   physics: { default: 'arcade', arcade: { gravity: { y: 2000 }, debug: false } },
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  scene: MainScene,
+  scene: [MainScene, DateRaidScene],
 });
