@@ -75,7 +75,7 @@ Original files remain in the project; the added JavaScript and assets are self-c
 ### What changed
 
 - Modified: `game.js`, `index.html`, `README.md`
-- Added: `level2.js`, `assets/level2-data.js`, `assets/level2/*`, `CODEX_PROMPT.md`
+- Added: `level2.js`, `assets/level2-data.js`, `assets/level2/*`
 
 ### Development notes
 
